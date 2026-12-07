@@ -1,3 +1,5 @@
+// Modified for the PeakRDL-socgen examples: module renamed from axil2apb to wb2axip_axil2apb
+// to wrap it with socgen port names (see ../axil2apb.sv).
 ////////////////////////////////////////////////////////////////////////////////
 //
 // Filename:     axil2apb.v
@@ -35,7 +37,7 @@
 //
 `default_nettype none
 // }}}
-module axil2apb #(
+module wb2axip_axil2apb #(
     // {{{
     parameter    ADDR_WIDTH = 32,
     parameter    DATA_WIDTH = 32,

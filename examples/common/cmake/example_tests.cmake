@@ -58,7 +58,8 @@ function(socgen_example_tests IP_LIB)
         message(STATUS "Verilator not found, ${PROJECT_NAME}_lint test not added")
         return()
     endif()
-    get_ip_sources(rtl_sources ${reallib} SYSTEMVERILOG VERILOG)
+    # Verilator configuration files (e.g., lint waivers) must come before the sources
+    get_ip_sources(rtl_sources ${reallib} VERILATOR_CFG SYSTEMVERILOG VERILOG)
     add_test(NAME ${PROJECT_NAME}_lint
         COMMAND ${VERILATOR_EXECUTABLE} --lint-only --top-module ${ARG_TOP} ${rtl_sources}
     )

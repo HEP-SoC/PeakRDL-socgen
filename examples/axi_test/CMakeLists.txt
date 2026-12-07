@@ -41,5 +41,4 @@ peakrdl_socgen(${IP})
 socgen_example_tests(${IP}
     TOP axi_soc
     GOLDEN_DIR ${PROJECT_SOURCE_DIR}/golden
-    DISABLE_LINT "The AXI interconnect port names in the SystemRDL description do not match its RTL"
 )

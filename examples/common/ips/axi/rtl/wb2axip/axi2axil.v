@@ -1,3 +1,5 @@
+// Modified for the PeakRDL-socgen examples: module renamed from axi2axil to wb2axip_axi2axil
+// to wrap it with socgen port names (see ../axi2axil.sv).
 ///////////////////////////////////////////////////////////////////////////////
 //
 // Filename:     axi2axil.v
@@ -60,7 +62,7 @@
 `endif
 //
 // }}}
-module axi2axil #(
+module wb2axip_axi2axil #(
     // {{{
     parameter integer       ID_WIDTH     = 2,
     parameter integer       S_DATA_WIDTH = 64,

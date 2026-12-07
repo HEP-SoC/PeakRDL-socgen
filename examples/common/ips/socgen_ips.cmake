@@ -5,7 +5,7 @@
 
 # Local copies of the SystemRDL and RTL files of the interconnects used by the examples.
 # They come from the socgen_interconnects repository (v1.3.0). The AXI RTL comes from the
-# WB2AXIP project (Apache 2.0 license, see the file headers).
+# WB2AXIP project (Apache 2.0 license, see the file headers), wrapped to match the socgen port names.
 
 include_guard(GLOBAL)
 
@@ -44,21 +44,30 @@ ip_link(${IP}
     cern::socgen::base
 )
 
-# AXI and AXI-Lite interconnect with APB bridge
+# AXI4 interconnect with AXI4-Lite and APB bridges
 add_ip(axi
     VENDOR cern
     LIBRARY socgen
     VERSION 1.3.0
 )
 ip_sources(${IP} VERILOG
-    ${CMAKE_CURRENT_LIST_DIR}/axi/rtl/sfifo.v
-    ${CMAKE_CURRENT_LIST_DIR}/axi/rtl/skidbuffer.v
-    ${CMAKE_CURRENT_LIST_DIR}/axi/rtl/addrdecode.v
-    ${CMAKE_CURRENT_LIST_DIR}/axi/rtl/axi_addr.v
-    ${CMAKE_CURRENT_LIST_DIR}/axi/rtl/axil2apb.v
-    ${CMAKE_CURRENT_LIST_DIR}/axi/rtl/axi2axilite.v
-    ${CMAKE_CURRENT_LIST_DIR}/axi/rtl/axi2axil.v
-    ${CMAKE_CURRENT_LIST_DIR}/axi/rtl/axi_interconnect.v
+    ${CMAKE_CURRENT_LIST_DIR}/axi/rtl/wb2axip/sfifo.v
+    ${CMAKE_CURRENT_LIST_DIR}/axi/rtl/wb2axip/skidbuffer.v
+    ${CMAKE_CURRENT_LIST_DIR}/axi/rtl/wb2axip/addrdecode.v
+    ${CMAKE_CURRENT_LIST_DIR}/axi/rtl/wb2axip/axi_addr.v
+    ${CMAKE_CURRENT_LIST_DIR}/axi/rtl/wb2axip/axil2apb.v
+    ${CMAKE_CURRENT_LIST_DIR}/axi/rtl/wb2axip/axi2axilite.v
+    ${CMAKE_CURRENT_LIST_DIR}/axi/rtl/wb2axip/axi2axil.v
+    ${CMAKE_CURRENT_LIST_DIR}/axi/rtl/wb2axip/axi_interconnect.v
+)
+ip_sources(${IP} VERILATOR_CFG
+    ${CMAKE_CURRENT_LIST_DIR}/axi/rtl/wb2axip/lint.vlt
+)
+# Wrappers of the WB2AXIP modules with the PeakRDL-socgen port names
+ip_sources(${IP} SYSTEMVERILOG
+    ${CMAKE_CURRENT_LIST_DIR}/axi/rtl/axil2apb.sv
+    ${CMAKE_CURRENT_LIST_DIR}/axi/rtl/axi2axil.sv
+    ${CMAKE_CURRENT_LIST_DIR}/axi/rtl/axi_interconnect.sv
 )
 ip_sources(${IP} SYSTEMRDL
     ${CMAKE_CURRENT_LIST_DIR}/axi/rdl/axi_intf.rdl

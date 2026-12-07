@@ -32,7 +32,7 @@ module axi_soc  #(
     wire [7:0] slave0_mem_awlen; // slave0  axi_intf_node
     wire [2:0] slave0_mem_awsize; // slave0  axi_intf_node
     wire [1:0] slave0_mem_awburst; // slave0  axi_intf_node
-    wire [1:0] slave0_mem_awlock; // slave0  axi_intf_node
+    wire slave0_mem_awlock; // slave0  axi_intf_node
     wire [3:0] slave0_mem_awcache; // slave0  axi_intf_node
     wire [2:0] slave0_mem_awprot; // slave0  axi_intf_node
     wire [3:0] slave0_mem_awqos; // slave0  axi_intf_node
@@ -52,8 +52,8 @@ module axi_soc  #(
     wire [7:0] slave0_mem_arlen; // slave0  axi_intf_node
     wire [2:0] slave0_mem_arsize; // slave0  axi_intf_node
     wire [1:0] slave0_mem_arburst; // slave0  axi_intf_node
-    wire [1:0] slave0_mem_arlock; // slave0  axi_intf_node
-    wire [2:0] slave0_mem_arcache; // slave0  axi_intf_node
+    wire slave0_mem_arlock; // slave0  axi_intf_node
+    wire [3:0] slave0_mem_arcache; // slave0  axi_intf_node
     wire [2:0] slave0_mem_arprot; // slave0  axi_intf_node
     wire [3:0] slave0_mem_arqos; // slave0  axi_intf_node
     wire slave0_mem_arvalid; // slave0  axi_intf_node
@@ -75,7 +75,7 @@ module axi_soc  #(
     wire [7:0] slave1_mem_awlen; // slave1  axi_intf_node
     wire [2:0] slave1_mem_awsize; // slave1  axi_intf_node
     wire [1:0] slave1_mem_awburst; // slave1  axi_intf_node
-    wire [1:0] slave1_mem_awlock; // slave1  axi_intf_node
+    wire slave1_mem_awlock; // slave1  axi_intf_node
     wire [3:0] slave1_mem_awcache; // slave1  axi_intf_node
     wire [2:0] slave1_mem_awprot; // slave1  axi_intf_node
     wire [3:0] slave1_mem_awqos; // slave1  axi_intf_node
@@ -95,8 +95,8 @@ module axi_soc  #(
     wire [7:0] slave1_mem_arlen; // slave1  axi_intf_node
     wire [2:0] slave1_mem_arsize; // slave1  axi_intf_node
     wire [1:0] slave1_mem_arburst; // slave1  axi_intf_node
-    wire [1:0] slave1_mem_arlock; // slave1  axi_intf_node
-    wire [2:0] slave1_mem_arcache; // slave1  axi_intf_node
+    wire slave1_mem_arlock; // slave1  axi_intf_node
+    wire [3:0] slave1_mem_arcache; // slave1  axi_intf_node
     wire [2:0] slave1_mem_arprot; // slave1  axi_intf_node
     wire [3:0] slave1_mem_arqos; // slave1  axi_intf_node
     wire slave1_mem_arvalid; // slave1  axi_intf_node
@@ -131,7 +131,7 @@ module axi_soc  #(
     wire [7:0] master2_data_awlen; // master2  axi_intf_node
     wire [2:0] master2_data_awsize; // master2  axi_intf_node
     wire [1:0] master2_data_awburst; // master2  axi_intf_node
-    wire [1:0] master2_data_awlock; // master2  axi_intf_node
+    wire master2_data_awlock; // master2  axi_intf_node
     wire [3:0] master2_data_awcache; // master2  axi_intf_node
     wire [2:0] master2_data_awprot; // master2  axi_intf_node
     wire [3:0] master2_data_awqos; // master2  axi_intf_node
@@ -151,8 +151,8 @@ module axi_soc  #(
     wire [7:0] master2_data_arlen; // master2  axi_intf_node
     wire [2:0] master2_data_arsize; // master2  axi_intf_node
     wire [1:0] master2_data_arburst; // master2  axi_intf_node
-    wire [1:0] master2_data_arlock; // master2  axi_intf_node
-    wire [2:0] master2_data_arcache; // master2  axi_intf_node
+    wire master2_data_arlock; // master2  axi_intf_node
+    wire [3:0] master2_data_arcache; // master2  axi_intf_node
     wire [2:0] master2_data_arprot; // master2  axi_intf_node
     wire [3:0] master2_data_arqos; // master2  axi_intf_node
     wire master2_data_arvalid; // master2  axi_intf_node
@@ -173,7 +173,7 @@ module axi_soc  #(
     wire [7:0] master_data_awlen; // master  axi_intf_node
     wire [2:0] master_data_awsize; // master  axi_intf_node
     wire [1:0] master_data_awburst; // master  axi_intf_node
-    wire [1:0] master_data_awlock; // master  axi_intf_node
+    wire master_data_awlock; // master  axi_intf_node
     wire [3:0] master_data_awcache; // master  axi_intf_node
     wire [2:0] master_data_awprot; // master  axi_intf_node
     wire [3:0] master_data_awqos; // master  axi_intf_node
@@ -193,8 +193,8 @@ module axi_soc  #(
     wire [7:0] master_data_arlen; // master  axi_intf_node
     wire [2:0] master_data_arsize; // master  axi_intf_node
     wire [1:0] master_data_arburst; // master  axi_intf_node
-    wire [1:0] master_data_arlock; // master  axi_intf_node
-    wire [2:0] master_data_arcache; // master  axi_intf_node
+    wire master_data_arlock; // master  axi_intf_node
+    wire [3:0] master_data_arcache; // master  axi_intf_node
     wire [2:0] master_data_arprot; // master  axi_intf_node
     wire [3:0] master_data_arqos; // master  axi_intf_node
     wire master_data_arvalid; // master  axi_intf_node
@@ -220,7 +220,7 @@ module axi_soc  #(
     wire [15:0] axi_interconnect_S_AXI_awlen;
     wire [5:0] axi_interconnect_S_AXI_awsize;
     wire [3:0] axi_interconnect_S_AXI_awburst;
-    wire [3:0] axi_interconnect_S_AXI_awlock;
+    wire [1:0] axi_interconnect_S_AXI_awlock;
     wire [7:0] axi_interconnect_S_AXI_awcache;
     wire [5:0] axi_interconnect_S_AXI_awprot;
     wire [7:0] axi_interconnect_S_AXI_awqos;
@@ -240,8 +240,8 @@ module axi_soc  #(
     wire [15:0] axi_interconnect_S_AXI_arlen;
     wire [5:0] axi_interconnect_S_AXI_arsize;
     wire [3:0] axi_interconnect_S_AXI_arburst;
-    wire [3:0] axi_interconnect_S_AXI_arlock;
-    wire [5:0] axi_interconnect_S_AXI_arcache;
+    wire [1:0] axi_interconnect_S_AXI_arlock;
+    wire [7:0] axi_interconnect_S_AXI_arcache;
     wire [5:0] axi_interconnect_S_AXI_arprot;
     wire [7:0] axi_interconnect_S_AXI_arqos;
     wire [1:0] axi_interconnect_S_AXI_arvalid;
@@ -258,7 +258,7 @@ module axi_soc  #(
     wire [23:0] axi_interconnect_M_AXI_awlen;
     wire [8:0] axi_interconnect_M_AXI_awsize;
     wire [5:0] axi_interconnect_M_AXI_awburst;
-    wire [5:0] axi_interconnect_M_AXI_awlock;
+    wire [2:0] axi_interconnect_M_AXI_awlock;
     wire [11:0] axi_interconnect_M_AXI_awcache;
     wire [8:0] axi_interconnect_M_AXI_awprot;
     wire [11:0] axi_interconnect_M_AXI_awqos;
@@ -278,8 +278,8 @@ module axi_soc  #(
     wire [23:0] axi_interconnect_M_AXI_arlen;
     wire [8:0] axi_interconnect_M_AXI_arsize;
     wire [5:0] axi_interconnect_M_AXI_arburst;
-    wire [5:0] axi_interconnect_M_AXI_arlock;
-    wire [8:0] axi_interconnect_M_AXI_arcache;
+    wire [2:0] axi_interconnect_M_AXI_arlock;
+    wire [11:0] axi_interconnect_M_AXI_arcache;
     wire [8:0] axi_interconnect_M_AXI_arprot;
     wire [11:0] axi_interconnect_M_AXI_arqos;
     wire [2:0] axi_interconnect_M_AXI_arvalid;
@@ -307,7 +307,7 @@ module axi_soc  #(
     wire [7:0] axi2axil_apb_sub_S_AXI_awlen;
     wire [2:0] axi2axil_apb_sub_S_AXI_awsize;
     wire [1:0] axi2axil_apb_sub_S_AXI_awburst;
-    wire [1:0] axi2axil_apb_sub_S_AXI_awlock;
+    wire [0:0] axi2axil_apb_sub_S_AXI_awlock;
     wire [3:0] axi2axil_apb_sub_S_AXI_awcache;
     wire [2:0] axi2axil_apb_sub_S_AXI_awprot;
     wire [3:0] axi2axil_apb_sub_S_AXI_awqos;
@@ -327,8 +327,8 @@ module axi_soc  #(
     wire [7:0] axi2axil_apb_sub_S_AXI_arlen;
     wire [2:0] axi2axil_apb_sub_S_AXI_arsize;
     wire [1:0] axi2axil_apb_sub_S_AXI_arburst;
-    wire [1:0] axi2axil_apb_sub_S_AXI_arlock;
-    wire [2:0] axi2axil_apb_sub_S_AXI_arcache;
+    wire [0:0] axi2axil_apb_sub_S_AXI_arlock;
+    wire [3:0] axi2axil_apb_sub_S_AXI_arcache;
     wire [2:0] axi2axil_apb_sub_S_AXI_arprot;
     wire [3:0] axi2axil_apb_sub_S_AXI_arqos;
     wire [0:0] axi2axil_apb_sub_S_AXI_arvalid;
@@ -713,7 +713,7 @@ module axi_soc  #(
     assign axi_interconnect_S_AXI_awlen[0 +: 8] = master2_data_awlen;
     assign axi_interconnect_S_AXI_awsize[0 +: 3] = master2_data_awsize;
     assign axi_interconnect_S_AXI_awburst[0 +: 2] = master2_data_awburst;
-    assign axi_interconnect_S_AXI_awlock[0 +: 2] = master2_data_awlock;
+    assign axi_interconnect_S_AXI_awlock[0 +: 1] = master2_data_awlock;
     assign axi_interconnect_S_AXI_awcache[0 +: 4] = master2_data_awcache;
     assign axi_interconnect_S_AXI_awprot[0 +: 3] = master2_data_awprot;
     assign axi_interconnect_S_AXI_awqos[0 +: 4] = master2_data_awqos;
@@ -733,8 +733,8 @@ module axi_soc  #(
     assign axi_interconnect_S_AXI_arlen[0 +: 8] = master2_data_arlen;
     assign axi_interconnect_S_AXI_arsize[0 +: 3] = master2_data_arsize;
     assign axi_interconnect_S_AXI_arburst[0 +: 2] = master2_data_arburst;
-    assign axi_interconnect_S_AXI_arlock[0 +: 2] = master2_data_arlock;
-    assign axi_interconnect_S_AXI_arcache[0 +: 3] = master2_data_arcache;
+    assign axi_interconnect_S_AXI_arlock[0 +: 1] = master2_data_arlock;
+    assign axi_interconnect_S_AXI_arcache[0 +: 4] = master2_data_arcache;
     assign axi_interconnect_S_AXI_arprot[0 +: 3] = master2_data_arprot;
     assign axi_interconnect_S_AXI_arqos[0 +: 4] = master2_data_arqos;
     assign axi_interconnect_S_AXI_arvalid[0 +: 1] = master2_data_arvalid;
@@ -751,7 +751,7 @@ module axi_soc  #(
     assign axi_interconnect_S_AXI_awlen[8 +: 8] = master_data_awlen;
     assign axi_interconnect_S_AXI_awsize[3 +: 3] = master_data_awsize;
     assign axi_interconnect_S_AXI_awburst[2 +: 2] = master_data_awburst;
-    assign axi_interconnect_S_AXI_awlock[2 +: 2] = master_data_awlock;
+    assign axi_interconnect_S_AXI_awlock[1 +: 1] = master_data_awlock;
     assign axi_interconnect_S_AXI_awcache[4 +: 4] = master_data_awcache;
     assign axi_interconnect_S_AXI_awprot[3 +: 3] = master_data_awprot;
     assign axi_interconnect_S_AXI_awqos[4 +: 4] = master_data_awqos;
@@ -771,8 +771,8 @@ module axi_soc  #(
     assign axi_interconnect_S_AXI_arlen[8 +: 8] = master_data_arlen;
     assign axi_interconnect_S_AXI_arsize[3 +: 3] = master_data_arsize;
     assign axi_interconnect_S_AXI_arburst[2 +: 2] = master_data_arburst;
-    assign axi_interconnect_S_AXI_arlock[2 +: 2] = master_data_arlock;
-    assign axi_interconnect_S_AXI_arcache[3 +: 3] = master_data_arcache;
+    assign axi_interconnect_S_AXI_arlock[1 +: 1] = master_data_arlock;
+    assign axi_interconnect_S_AXI_arcache[4 +: 4] = master_data_arcache;
     assign axi_interconnect_S_AXI_arprot[3 +: 3] = master_data_arprot;
     assign axi_interconnect_S_AXI_arqos[4 +: 4] = master_data_arqos;
     assign axi_interconnect_S_AXI_arvalid[1 +: 1] = master_data_arvalid;
@@ -791,7 +791,7 @@ module axi_soc  #(
     assign slave0_mem_awlen = axi_interconnect_M_AXI_awlen[0 +: 8];
     assign slave0_mem_awsize = axi_interconnect_M_AXI_awsize[0 +: 3];
     assign slave0_mem_awburst = axi_interconnect_M_AXI_awburst[0 +: 2];
-    assign slave0_mem_awlock = axi_interconnect_M_AXI_awlock[0 +: 2];
+    assign slave0_mem_awlock = axi_interconnect_M_AXI_awlock[0 +: 1];
     assign slave0_mem_awcache = axi_interconnect_M_AXI_awcache[0 +: 4];
     assign slave0_mem_awprot = axi_interconnect_M_AXI_awprot[0 +: 3];
     assign slave0_mem_awqos = axi_interconnect_M_AXI_awqos[0 +: 4];
@@ -811,8 +811,8 @@ module axi_soc  #(
     assign slave0_mem_arlen = axi_interconnect_M_AXI_arlen[0 +: 8];
     assign slave0_mem_arsize = axi_interconnect_M_AXI_arsize[0 +: 3];
     assign slave0_mem_arburst = axi_interconnect_M_AXI_arburst[0 +: 2];
-    assign slave0_mem_arlock = axi_interconnect_M_AXI_arlock[0 +: 2];
-    assign slave0_mem_arcache = axi_interconnect_M_AXI_arcache[0 +: 3];
+    assign slave0_mem_arlock = axi_interconnect_M_AXI_arlock[0 +: 1];
+    assign slave0_mem_arcache = axi_interconnect_M_AXI_arcache[0 +: 4];
     assign slave0_mem_arprot = axi_interconnect_M_AXI_arprot[0 +: 3];
     assign slave0_mem_arqos = axi_interconnect_M_AXI_arqos[0 +: 4];
     assign slave0_mem_arvalid = axi_interconnect_M_AXI_arvalid[0 +: 1];
@@ -829,7 +829,7 @@ module axi_soc  #(
     assign slave1_mem_awlen = axi_interconnect_M_AXI_awlen[8 +: 8];
     assign slave1_mem_awsize = axi_interconnect_M_AXI_awsize[3 +: 3];
     assign slave1_mem_awburst = axi_interconnect_M_AXI_awburst[2 +: 2];
-    assign slave1_mem_awlock = axi_interconnect_M_AXI_awlock[2 +: 2];
+    assign slave1_mem_awlock = axi_interconnect_M_AXI_awlock[1 +: 1];
     assign slave1_mem_awcache = axi_interconnect_M_AXI_awcache[4 +: 4];
     assign slave1_mem_awprot = axi_interconnect_M_AXI_awprot[3 +: 3];
     assign slave1_mem_awqos = axi_interconnect_M_AXI_awqos[4 +: 4];
@@ -849,8 +849,8 @@ module axi_soc  #(
     assign slave1_mem_arlen = axi_interconnect_M_AXI_arlen[8 +: 8];
     assign slave1_mem_arsize = axi_interconnect_M_AXI_arsize[3 +: 3];
     assign slave1_mem_arburst = axi_interconnect_M_AXI_arburst[2 +: 2];
-    assign slave1_mem_arlock = axi_interconnect_M_AXI_arlock[2 +: 2];
-    assign slave1_mem_arcache = axi_interconnect_M_AXI_arcache[3 +: 3];
+    assign slave1_mem_arlock = axi_interconnect_M_AXI_arlock[1 +: 1];
+    assign slave1_mem_arcache = axi_interconnect_M_AXI_arcache[4 +: 4];
     assign slave1_mem_arprot = axi_interconnect_M_AXI_arprot[3 +: 3];
     assign slave1_mem_arqos = axi_interconnect_M_AXI_arqos[4 +: 4];
     assign slave1_mem_arvalid = axi_interconnect_M_AXI_arvalid[1 +: 1];
@@ -867,7 +867,7 @@ module axi_soc  #(
     assign axi2axil_apb_sub_S_AXI_awlen = axi_interconnect_M_AXI_awlen[16 +: 8];
     assign axi2axil_apb_sub_S_AXI_awsize = axi_interconnect_M_AXI_awsize[6 +: 3];
     assign axi2axil_apb_sub_S_AXI_awburst = axi_interconnect_M_AXI_awburst[4 +: 2];
-    assign axi2axil_apb_sub_S_AXI_awlock = axi_interconnect_M_AXI_awlock[4 +: 2];
+    assign axi2axil_apb_sub_S_AXI_awlock = axi_interconnect_M_AXI_awlock[2 +: 1];
     assign axi2axil_apb_sub_S_AXI_awcache = axi_interconnect_M_AXI_awcache[8 +: 4];
     assign axi2axil_apb_sub_S_AXI_awprot = axi_interconnect_M_AXI_awprot[6 +: 3];
     assign axi2axil_apb_sub_S_AXI_awqos = axi_interconnect_M_AXI_awqos[8 +: 4];
@@ -887,8 +887,8 @@ module axi_soc  #(
     assign axi2axil_apb_sub_S_AXI_arlen = axi_interconnect_M_AXI_arlen[16 +: 8];
     assign axi2axil_apb_sub_S_AXI_arsize = axi_interconnect_M_AXI_arsize[6 +: 3];
     assign axi2axil_apb_sub_S_AXI_arburst = axi_interconnect_M_AXI_arburst[4 +: 2];
-    assign axi2axil_apb_sub_S_AXI_arlock = axi_interconnect_M_AXI_arlock[4 +: 2];
-    assign axi2axil_apb_sub_S_AXI_arcache = axi_interconnect_M_AXI_arcache[6 +: 3];
+    assign axi2axil_apb_sub_S_AXI_arlock = axi_interconnect_M_AXI_arlock[2 +: 1];
+    assign axi2axil_apb_sub_S_AXI_arcache = axi_interconnect_M_AXI_arcache[8 +: 4];
     assign axi2axil_apb_sub_S_AXI_arprot = axi_interconnect_M_AXI_arprot[6 +: 3];
     assign axi2axil_apb_sub_S_AXI_arqos = axi_interconnect_M_AXI_arqos[8 +: 4];
     assign axi2axil_apb_sub_S_AXI_arvalid = axi_interconnect_M_AXI_arvalid[2 +: 1];
@@ -912,7 +912,8 @@ module axi_soc  #(
     axi2axil #(
         .S_DATA_WIDTH(32),
         .M_DATA_WIDTH(32),
-        .ADDR_WIDTH(32)
+        .ADDR_WIDTH(32),
+        .ID_WIDTH(3)
     ) axi2axil_apb_sub_i (
         // Explicit port signals
         .S_AXI_ACLK(axi2axil_apb_sub_S_AXI_ACLK),

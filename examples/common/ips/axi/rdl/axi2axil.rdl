@@ -19,7 +19,8 @@ addrmap axi2axil #(
 
     longint unsigned S_DATA_WIDTH = SLV_INTF.DATA_WIDTH,
     longint unsigned M_DATA_WIDTH = MST_INTF.DATA_WIDTH,
-    longint unsigned ADDR_WIDTH   = SLV_INTF.ADDR_WIDTH
+    longint unsigned ADDR_WIDTH   = SLV_INTF.ADDR_WIDTH,
+    longint unsigned ID_WIDTH     = SLV_INTF.ID_WIDTH
 
     ){
     adapter;

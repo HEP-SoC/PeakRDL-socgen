@@ -14,7 +14,7 @@ module axi_master (
     output wire [7:0]  data_awlen_o,
     output wire [2:0]  data_awsize_o,
     output wire [1:0]  data_awburst_o,
-    output wire [1:0]  data_awlock_o,
+    output wire        data_awlock_o,
     output wire [3:0]  data_awcache_o,
     output wire [2:0]  data_awprot_o,
     output wire [3:0]  data_awqos_o,
@@ -34,7 +34,7 @@ module axi_master (
     output wire [7:0]  data_arlen_o,
     output wire [2:0]  data_arsize_o,
     output wire [1:0]  data_arburst_o,
-    output wire [1:0]  data_arlock_o,
+    output wire        data_arlock_o,
     output wire [3:0]  data_arcache_o,
     output wire [2:0]  data_arprot_o,
     output wire [3:0]  data_arqos_o,
@@ -53,7 +53,7 @@ module axi_master (
     assign data_awlen_o     = 8'b0;
     assign data_awsize_o    = 3'b0;
     assign data_awburst_o   = 2'b0;
-    assign data_awlock_o    = 2'b0;
+    assign data_awlock_o    = 1'b0;
     assign data_awcache_o   = 4'b0;
     assign data_awprot_o    = 3'b0;
     assign data_awqos_o     = 4'b0;
@@ -68,7 +68,7 @@ module axi_master (
     assign data_arlen_o     = 8'b0;
     assign data_arsize_o    = 3'b0;
     assign data_arburst_o   = 2'b0;
-    assign data_arlock_o    = 2'b0;
+    assign data_arlock_o    = 1'b0;
     assign data_arcache_o   = 4'b0;
     assign data_arprot_o    = 3'b0;
     assign data_arqos_o     = 4'b0;

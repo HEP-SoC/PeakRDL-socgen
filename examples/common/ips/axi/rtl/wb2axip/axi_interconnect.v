@@ -1,3 +1,5 @@
+// Modified for the PeakRDL-socgen examples: module renamed from axi_interconnect to wb2axip_axi_interconnect
+// to wrap it with socgen port names (see ../axi_interconnect.sv).
 ////////////////////////////////////////////////////////////////////////////////
 //
 // Filename:     axi_interconnect.v
@@ -101,7 +103,7 @@
 //
 `default_nettype none
 // }}}
-module    axi_interconnect #(
+module    wb2axip_axi_interconnect #(
         // {{{
         parameter integer DATA_WIDTH = 32,
         parameter integer ADDR_WIDTH = 32,
