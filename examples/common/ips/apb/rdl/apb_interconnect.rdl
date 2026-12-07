@@ -1,0 +1,31 @@
+addrmap apb_interconnect #(
+    longint unsigned N_MST_PORTS = 1,
+    longint unsigned DATA_WIDTH = 32,
+    longint unsigned ADDR_WIDTH = 32,
+
+    longint unsigned MEM_MAP[]
+
+    ){
+
+    apb_intc_ports = '{
+        apb_intc'{
+            N_PORTS:1,
+            ADDR_WIDTH:ADDR_WIDTH,
+            DATA_WIDTH:DATA_WIDTH,
+            prefix:"s_",
+            modport:Modport::slave,
+            cap:false
+        },
+        apb_intc'{
+            N_PORTS:N_MST_PORTS,
+            ADDR_WIDTH:ADDR_WIDTH,
+            DATA_WIDTH:DATA_WIDTH,
+            prefix:"m_",
+            modport:Modport::master,
+            cap:false
+        }
+    };
+
+    reg {name = "dummy"; field {sw = r; hw = w;} dummy[1] = 0;} dummy;
+
+};

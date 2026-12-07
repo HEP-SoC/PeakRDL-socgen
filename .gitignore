@@ -163,6 +163,3 @@ cython_debug/
 
 *.vcd
 obj_dir/
-
-# Nix
-result

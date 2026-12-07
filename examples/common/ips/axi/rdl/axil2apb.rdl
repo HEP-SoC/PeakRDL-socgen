@@ -1,0 +1,37 @@
+addrmap axil2apb #(
+    axil_intf SLV_INTF = axil_intf'{
+        ADDR_WIDTH:32,
+        DATA_WIDTH:32,
+        prefix:"S_AXI_",
+        modport:Modport::slave,
+        cap:true
+        },
+
+    apb_intf MST_INTF = apb_intf'{
+        ADDR_WIDTH:SLV_INTF.ADDR_WIDTH,
+        DATA_WIDTH:SLV_INTF.DATA_WIDTH,
+        prefix:"M_APB_",
+        modport:Modport::master,
+        cap:true
+        },
+
+    longint unsigned DATA_WIDTH = SLV_INTF.DATA_WIDTH,
+    longint unsigned ADDR_WIDTH = SLV_INTF.ADDR_WIDTH
+
+    ){
+    adapter;
+
+    axil_intf_node #(
+        .INTF(SLV_INTF)
+        )  slave;
+
+    apb_intf_node #(
+        .INTF(MST_INTF)
+        ) master;
+
+    reg {name = "dummy"; field {sw = r; hw = w;} dummy[1] = 0;} dummy;
+
+    clk S_AXI_ACLK;
+    rstn S_AXI_ARESETN;
+
+};

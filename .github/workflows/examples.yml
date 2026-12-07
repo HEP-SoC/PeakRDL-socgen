@@ -1,0 +1,45 @@
+name: examples
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+
+jobs:
+
+  examples:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        example: [apb_test, axi4_test]
+        # Oldest supported and latest Python versions
+        python-version: ["3.11", "3.x"]
+        generator: ["Unix Makefiles", "Ninja"]
+
+    name: ${{ matrix.example }} (Python ${{ matrix.python-version }}, ${{ matrix.generator }})
+
+    defaults:
+      run:
+        working-directory: examples/${{ matrix.example }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y verilator ninja-build
+
+      - name: Configure
+        run: cmake -G "${{ matrix.generator }}" -S . -B build
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure --no-tests=error
