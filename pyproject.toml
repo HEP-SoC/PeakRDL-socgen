@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "peakrdl-socgen"
+dynamic = ["version"]
+description = "Generate SoC interconnect"
+readme = "README.md"
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
+authors = [
+    { name = "CERN", email = "socrates@cern.ch" },
+]
+requires-python = ">=3.9"
+dependencies = [
+    "systemrdl-compiler>=1.25.0",
+    "Jinja2>=3.0.0",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Electronic Design Automation (EDA)",
+    "Topic :: Software Development :: Documentation",
+]
+
+[project.optional-dependencies]
+cli = [
+    "peakrdl-cli",
+]
+
+[project.urls]
+Source = "https://github.com/HEP-SoC/PeakRDL-socgen"
+Tracker = "https://github.com/HEP-SoC/PeakRDL-socgen/issues"
+Changelog = "https://github.com/HEP-SoC/PeakRDL-socgen/blob/master/CHANGELOG"
+
+[project.entry-points."peakrdl.exporters"]
+socgen = "peakrdl_socgen.__peakrdl__:Exporter"
+
+[tool.setuptools.dynamic]
+version = { attr = "peakrdl_socgen.__about__.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+peakrdl_socgen = ["templates/*.j2"]

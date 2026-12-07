@@ -15,9 +15,13 @@
         peakrdl-socgen = python.pkgs.buildPythonPackage {
           pname = "peakrdl-socgen";
           version = "0.1.9";
-          format = "setuptools";
+          pyproject = true;
 
           src = self;
+
+          build-system = with python.pkgs; [
+            setuptools
+          ];
 
           propagatedBuildInputs = with python.pkgs; [
             jinja2

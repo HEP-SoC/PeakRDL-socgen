@@ -14,7 +14,7 @@ This folder contains the source code for the PeakRDL SoCGen project. The project
     ├── CHANGELOG
     ├── LICENSE
     ├── README.md
-    └── setup.py
+    └── pyproject.toml
 
 ## Getting Started
 
