@@ -12,7 +12,7 @@ license-files = ["LICENSE"]
 authors = [
     { name = "CERN", email = "socrates@cern.ch" },
 ]
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 dependencies = [
     "systemrdl-compiler>=1.25.0",
     "Jinja2>=3.0.0",

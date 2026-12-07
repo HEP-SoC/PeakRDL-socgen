@@ -7,11 +7,14 @@
 # The venv is (re)created when it does not exist or when requirements.txt or the plugin
 # pyproject.toml changes.
 
+# Minimum Python version, must match requires-python in pyproject.toml
+set(PYTHON_MIN_VERSION 3.11)
+
 option(DEPS_USE_VENV "Create a Python virtual environment and install dependencies locally" ON)
 
 if(NOT DEPS_USE_VENV)
     # Use the Python interpreter found on the system, the dependencies must already be installed
-    find_package(Python3 COMPONENTS Interpreter REQUIRED)
+    find_package(Python3 ${PYTHON_MIN_VERSION} COMPONENTS Interpreter REQUIRED)
     return()
 endif()
 
@@ -35,7 +38,7 @@ if(NOT REQUIREMENTS_HASH STREQUAL INSTALLED_HASH)
     file(REMOVE_RECURSE "${VENV_DIR}")
     # Forget the venv interpreter cached by a previous configuration to find the system one
     unset(Python3_EXECUTABLE CACHE)
-    find_package(Python3 COMPONENTS Interpreter REQUIRED)
+    find_package(Python3 ${PYTHON_MIN_VERSION} COMPONENTS Interpreter REQUIRED)
     execute_process(
         COMMAND "${Python3_EXECUTABLE}" -m venv "${VENV_DIR}"
         COMMAND_ERROR_IS_FATAL ANY
