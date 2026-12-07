@@ -4,7 +4,8 @@
 # Please retain this header in all redistributions and modifications of the code.
 
 # Create a Python virtual environment with the examples dependencies and this plugin installed.
-# The venv is (re)created when it does not exist or when requirements.txt changes.
+# The venv is (re)created when it does not exist or when requirements.txt or the plugin
+# pyproject.toml changes.
 
 option(DEPS_USE_VENV "Create a Python virtual environment and install dependencies locally" ON)
 
@@ -17,14 +18,17 @@ endif()
 set(VENV_DIR "${CMAKE_CURRENT_LIST_DIR}/_deps/.venv")
 set(VENV_PYTHON "${VENV_DIR}/bin/python")
 set(REQUIREMENTS "${CMAKE_CURRENT_LIST_DIR}/requirements.txt")
+set(PYPROJECT "${CMAKE_CURRENT_LIST_DIR}/../../../pyproject.toml")
 set(REQUIREMENTS_STAMP "${VENV_DIR}/requirements.sha256")
 
 file(SHA256 "${REQUIREMENTS}" REQUIREMENTS_HASH)
+file(SHA256 "${PYPROJECT}" PYPROJECT_HASH)
+string(APPEND REQUIREMENTS_HASH "${PYPROJECT_HASH}")
 if(EXISTS "${REQUIREMENTS_STAMP}")
     file(READ "${REQUIREMENTS_STAMP}" INSTALLED_HASH)
 endif()
 
-# (Re)create the venv from scratch when it does not exist or when requirements.txt changed.
+# (Re)create the venv from scratch when it does not exist or when the dependencies changed.
 # Upgrading packages in place is not reliable (e.g., peakrdl 1.1.0 to 1.5.0 breaks the peakrdl package).
 if(NOT REQUIREMENTS_HASH STREQUAL INSTALLED_HASH)
     message(STATUS "Creating Python virtual environment in ${VENV_DIR}")
@@ -55,5 +59,5 @@ set(Python3_EXECUTABLE "${VENV_PYTHON}" CACHE FILEPATH "Path to Python3 interpre
 # find_package() above sets a normal variable that would hide the cache entry
 set(Python3_EXECUTABLE "${VENV_PYTHON}")
 
-# Rerun the configuration when requirements.txt changes
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${REQUIREMENTS}")
+# Rerun the configuration when the dependencies change
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${REQUIREMENTS}" "${PYPROJECT}")
