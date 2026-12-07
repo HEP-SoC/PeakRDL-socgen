@@ -14,13 +14,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - example: apb_test
-            target: cern__ip__apb_soc__0.0.1_socgen
-            files: apb_soc.sv soc_addr_map_pkg.sv
-          - example: axi_test
-            target: cern__ip__axi_soc__0.0.1_socgen
-            files: axi_soc.sv apb_subsys.sv soc_addr_map_pkg.sv
+        example: [apb_test, axi_test]
+        # Oldest supported and latest Python versions
+        python-version: ["3.9", "3.x"]
+        generator: ["Unix Makefiles", "Ninja"]
+
+    name: ${{ matrix.example }} (Python ${{ matrix.python-version }}, ${{ matrix.generator }})
 
     defaults:
       run:
@@ -32,16 +31,15 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
-          python-version: 3.12
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y verilator ninja-build
 
       - name: Configure
-        run: cmake -S . -B build
+        run: cmake -G "${{ matrix.generator }}" -S . -B build
 
-      - name: Generate
-        run: cmake --build build --target ${{ matrix.target }}
-
-      - name: Check the generated files
-        run: |
-          for f in ${{ matrix.files }}; do
-            test -s build/socgen/$f || { echo "Missing build/socgen/$f"; exit 1; }
-          done
+      - name: Test
+        run: ctest --test-dir build --output-on-failure --no-tests=error
