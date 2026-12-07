@@ -1,46 +1,59 @@
-# Python virtual environment creation script
-if(DEPS_USE_VENV)
-    # Create the python virtual environment if not already done
-    # Set an environment variable as activating a virtual env would do
-    set(ENV{VIRTUAL_ENV} "${CMAKE_CURRENT_LIST_DIR}/_deps/.venv")
-    # The previous coommand tricks find_package() to look for a python interpreter under the
-    # VIRUTAL_ENV path. Note that if the venv is deleted, the Python3_EXECUTABLE is still cached so it
-    # generates an error (in this case delete the CMakeCache.txt)
-    find_package(Python3 COMPONENTS Interpreter)
-    # Check if the virtual env path is inside the found python3 executable
-    string(FIND "${Python3_EXECUTABLE}" $ENV{VIRTUAL_ENV}/bin/python IN_VENV)
-    if(NOT IN_VENV EQUAL 0)
-        # If no venv exist, create one
-        execute_process (COMMAND "${Python3_EXECUTABLE}" -m venv "${CMAKE_CURRENT_LIST_DIR}/_deps/.venv")
-        # The virtual environment is used before any other standard paths to look-up for the interpreter
-        set(Python3_FIND_VIRTUALENV FIRST)
-        # Remove the python executable to search for the venv one
-        unset(Python3_EXECUTABLE)
-        # Use fin_package fails if no python3.6 is available so the
-        # executable is set manually for now
-        # find_package(Python3 COMPONENTS Interpreter)
-        set(Python3_EXECUTABLE $ENV{VIRTUAL_ENV}/bin/python)
-        # For the update of the deps for a newly created venv
-        set(__UPDATE_PYTHON_DEPS TRUE)
-    endif()
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2025 CERN
+#
+# Please retain this header in all redistributions and modifications of the code.
 
-    # Cache the string for simpler access (this causes the problem above, so maybe it is not the best)
-    set(Python3_EXECUTABLE ${Python3_EXECUTABLE} CACHE STRING "Python3_EXECUTABLE")
-    # Cache the virtual env path to use package more easily
-    set(Python3_VIRTUAL_ENV $ENV{VIRTUAL_ENV} CACHE STRING "Python3_VIRTUAL_ENV")
+# Create a Python virtual environment with the examples dependencies and this plugin installed.
+# The venv is (re)created when it does not exist or when requirements.txt changes.
 
-    # If requested by the user or the script, update the deps
-    if((NOT DEFINED UPDATE_PYTHON_DEPS) OR UPDATE_PYTHON_DEPS OR __UPDATE_PYTHON_DEPS OR UPDATE_DEPS)
-        execute_process(COMMAND ${Python3_EXECUTABLE} -m pip install --upgrade pip)
-        execute_process(COMMAND ${Python3_EXECUTABLE} -m pip install -r ${CMAKE_CURRENT_LIST_DIR}/requirements.txt)
-        # Install this repository as the PeakRDL-socgen plugin
-        execute_process(COMMAND ${Python3_EXECUTABLE} -m pip install -e ${CMAKE_CURRENT_LIST_DIR}/../../..)
-        # Disable and unset the triggering variables otherwise it will always be executed
-        set(UPDATE_PYTHON_DEPS OFF CACHE STRING "Force update python dependencies")
-        # Is this really needed?
-        unset(__UPDATE_PYTHON_DEPS)
-    endif()
-else()
-    # Use the global python installation
-    find_package (Python3 COMPONENTS Interpreter)
+option(DEPS_USE_VENV "Create a Python virtual environment and install dependencies locally" ON)
+
+if(NOT DEPS_USE_VENV)
+    # Use the Python interpreter found on the system, the dependencies must already be installed
+    find_package(Python3 COMPONENTS Interpreter REQUIRED)
+    return()
 endif()
+
+set(VENV_DIR "${CMAKE_CURRENT_LIST_DIR}/_deps/.venv")
+set(VENV_PYTHON "${VENV_DIR}/bin/python")
+set(REQUIREMENTS "${CMAKE_CURRENT_LIST_DIR}/requirements.txt")
+set(REQUIREMENTS_STAMP "${VENV_DIR}/requirements.sha256")
+
+file(SHA256 "${REQUIREMENTS}" REQUIREMENTS_HASH)
+if(EXISTS "${REQUIREMENTS_STAMP}")
+    file(READ "${REQUIREMENTS_STAMP}" INSTALLED_HASH)
+endif()
+
+# (Re)create the venv from scratch when it does not exist or when requirements.txt changed.
+# Upgrading packages in place is not reliable (e.g., peakrdl 1.1.0 to 1.5.0 breaks the peakrdl package).
+if(NOT REQUIREMENTS_HASH STREQUAL INSTALLED_HASH)
+    message(STATUS "Creating Python virtual environment in ${VENV_DIR}")
+    file(REMOVE_RECURSE "${VENV_DIR}")
+    # Forget the venv interpreter cached by a previous configuration to find the system one
+    unset(Python3_EXECUTABLE CACHE)
+    find_package(Python3 COMPONENTS Interpreter REQUIRED)
+    execute_process(
+        COMMAND "${Python3_EXECUTABLE}" -m venv "${VENV_DIR}"
+        COMMAND_ERROR_IS_FATAL ANY
+    )
+    execute_process(
+        COMMAND "${VENV_PYTHON}" -m pip install --upgrade pip
+        COMMAND_ERROR_IS_FATAL ANY
+    )
+    # Install the requirements and this repository as the PeakRDL-socgen plugin
+    execute_process(
+        COMMAND "${VENV_PYTHON}" -m pip install
+            -r "${REQUIREMENTS}"
+            -e "${CMAKE_CURRENT_LIST_DIR}/../../.."
+        COMMAND_ERROR_IS_FATAL ANY
+    )
+    file(WRITE "${REQUIREMENTS_STAMP}" "${REQUIREMENTS_HASH}")
+endif()
+
+# Always point to the venv interpreter, even if a previous configuration cached another one
+set(Python3_EXECUTABLE "${VENV_PYTHON}" CACHE FILEPATH "Path to Python3 interpreter" FORCE)
+# find_package() above sets a normal variable that would hide the cache entry
+set(Python3_EXECUTABLE "${VENV_PYTHON}")
+
+# Rerun the configuration when requirements.txt changes
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${REQUIREMENTS}")
