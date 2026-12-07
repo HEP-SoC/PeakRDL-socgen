@@ -24,12 +24,14 @@ To get started with the PeakRDL SoCGen project, follow these steps to test the e
 git clone https://github.com/HEP-SoC/PeakRDL-socgen.git
 cd PeakRDL-socgen/examples/apb_test
 cmake -S . -B build
-cmake --build build --target cern__ip__apb_soc__0.0.1_socgen
+ctest --test-dir build --output-on-failure
 ```
 
-The configuration step creates a Python virtual environment with this plugin installed and fetches [SoCMake](https://github.com/HEP-SoC/SoCMake). The build step generates the SoC files in `build/socgen`. The AXI example works the same way from `examples/axi_test` with the `cern__ip__axi_soc__0.0.1_socgen` target.
+The configuration step creates a Python virtual environment with this plugin installed and fetches [SoCMake](https://github.com/HEP-SoC/SoCMake). The tests generate the SoC files in `build/socgen`, compare them with the golden files in `golden`, and lint them with [Verilator](https://www.veripool.org/verilator/) when it is installed. The AXI example works the same way from `examples/axi_test`.
 
-The SystemRDL files describing the interconnects used by the examples are provided in `examples/common/ips`.
+To only generate the SoC files, build the generation target, for example `cmake --build build --target cern__ip__apb_soc__0.0.1_socgen`. When a change of the generated files is expected, update the golden files with `cmake --build build --target apb_soc_update_golden` and review the diff.
+
+The SystemRDL and RTL files of the interconnects used by the examples are provided in `examples/common/ips`. The `rtl` folder of each example contains stubs of its IPs, used to lint the generated SoC.
 
 ## License
 
