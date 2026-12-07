@@ -27,7 +27,7 @@ cmake -S . -B build
 ctest --test-dir build --output-on-failure
 ```
 
-The configuration step creates a Python virtual environment with this plugin installed and fetches [SoCMake](https://github.com/HEP-SoC/SoCMake). The tests generate the SoC files in `build/socgen`, compare them with the golden files in `golden`, and lint them with [Verilator](https://www.veripool.org/verilator/) when it is installed. The AXI example works the same way from `examples/axi_test`.
+The configuration step creates a Python virtual environment with this plugin installed and fetches [SoCMake](https://github.com/HEP-SoC/SoCMake). The tests generate the SoC files in `build/socgen`, compare them with the golden files in `golden`, and lint them with [Verilator](https://www.veripool.org/verilator/) when it is installed. The AXI4 example works the same way from `examples/axi4_test`.
 
 To only generate the SoC files, build the generation target, for example `cmake --build build --target cern__ip__apb_soc__0.0.1_socgen`. When a change of the generated files is expected, update the golden files with `cmake --build build --target apb_soc_update_golden` and review the diff.
 

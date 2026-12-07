@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        example: [apb_test, axi_test]
+        example: [apb_test, axi4_test]
         # Oldest supported and latest Python versions
         python-version: ["3.9", "3.x"]
         generator: ["Unix Makefiles", "Ninja"]
