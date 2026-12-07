@@ -1,0 +1,40 @@
+addrmap axi2axil #(
+    axi_intf SLV_INTF = axi_intf'{
+        ADDR_WIDTH:32,
+        DATA_WIDTH:32,
+        ID_WIDTH:1,
+        prefix:"S_AXI_",
+        modport:Modport::slave,
+        cap:true
+        },
+
+    axil_intf MST_INTF = axil_intf'{
+        ADDR_WIDTH:SLV_INTF.ADDR_WIDTH,
+        DATA_WIDTH:SLV_INTF.DATA_WIDTH,
+        prefix:"M_AXI_",
+        modport:Modport::master,
+        cap:true
+        },
+
+
+    longint unsigned S_DATA_WIDTH = SLV_INTF.DATA_WIDTH,
+    longint unsigned M_DATA_WIDTH = MST_INTF.DATA_WIDTH,
+    longint unsigned ADDR_WIDTH   = SLV_INTF.ADDR_WIDTH
+
+    ){
+    adapter;
+
+    axi_intf_node #(
+        .INTF(SLV_INTF)
+        )  slave;
+
+    axil_intf_node #(
+        .INTF(MST_INTF)
+        ) master;
+
+    reg {name = "dummy"; field {sw = r; hw = w;} dummy[1] = 0;} dummy;
+
+    clk S_AXI_ACLK;
+    rstn S_AXI_ARESETN;
+
+};

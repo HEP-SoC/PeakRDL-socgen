@@ -33,6 +33,8 @@ if(DEPS_USE_VENV)
     if((NOT DEFINED UPDATE_PYTHON_DEPS) OR UPDATE_PYTHON_DEPS OR __UPDATE_PYTHON_DEPS OR UPDATE_DEPS)
         execute_process(COMMAND ${Python3_EXECUTABLE} -m pip install --upgrade pip)
         execute_process(COMMAND ${Python3_EXECUTABLE} -m pip install -r ${CMAKE_CURRENT_LIST_DIR}/requirements.txt)
+        # Install this repository as the PeakRDL-socgen plugin
+        execute_process(COMMAND ${Python3_EXECUTABLE} -m pip install -e ${CMAKE_CURRENT_LIST_DIR}/../../..)
         # Disable and unset the triggering variables otherwise it will always be executed
         set(UPDATE_PYTHON_DEPS OFF CACHE STRING "Force update python dependencies")
         # Is this really needed?

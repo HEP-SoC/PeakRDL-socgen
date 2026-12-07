@@ -1,0 +1,38 @@
+struct axi_intf : addr_intf {
+    longint unsigned ID_WIDTH;
+
+};
+
+struct axil_intf : addr_intf {
+
+};
+
+property axi_intfs {
+    component = addrmap;
+    type = axi_intf[];
+};
+
+property axil_intfs {
+    component = addrmap;
+    type = axil_intf[];
+};
+
+// Should be merged with axi_intf
+struct axi_intc : axi_intf {
+    longint unsigned N_PORTS;
+};
+
+property axi_intc_ports {
+    component = addrmap;
+    type = axi_intc[];
+};
+
+// Should be merged with axil_intf
+struct axil_intc : axil_intf {
+    longint unsigned N_PORTS;
+};
+
+property axil_intc_ports {
+    component = addrmap;
+    type = axil_intc[];
+};

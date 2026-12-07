@@ -15,12 +15,9 @@ include(${CMAKE_CURRENT_LIST_DIR}/CPM.cmake) # Include the CPM.cmake downloader
 
 CPMAddPackage(
     NAME SoCMake
-    GIT_TAG socgen_props
-    GIT_REPOSITORY "git@github.com:HEP-SoC/SoCMake.git"
+    GIT_TAG 7c9ff714b91ac6121bff117745b433c5477adfbb # master
+    GIT_REPOSITORY "https://github.com/HEP-SoC/SoCMake.git"
 )
 
-CPMAddPackage(
-    NAME socgen_interconnects
-    GIT_TAG v0.1.9
-    GIT_REPOSITORY "ssh://git@gitlab.cern.ch:7999/socrates/ip_blocks/socgen_interconnects.git"
-)
+# SoCgen base properties and interconnect interfaces used by the examples
+include("${CMAKE_CURRENT_LIST_DIR}/../ips/socgen_ips.cmake")

@@ -3,10 +3,10 @@
 #
 # Please retain this header in all redistributions and modifications of the code.
 
-cmake_minimum_required(VERSION 3.25)
+cmake_minimum_required(VERSION 3.27)
 project(apb_soc NONE)
 
-include("deps/deps.cmake")
+include("${PROJECT_SOURCE_DIR}/../common/deps/deps.cmake")
 
 add_ip(${PROJECT_NAME}
     VENDOR cern
@@ -26,4 +26,4 @@ ip_link(${IP}
     cern::socgen::apb
 )
 
-peakrdl_socgen(${PROJECT_NAME})
+peakrdl_socgen(${IP})

@@ -3,26 +3,29 @@
 #
 # Please retain this header in all redistributions and modifications of the code.
 
-cmake_minimum_required(VERSION 3.25)
+cmake_minimum_required(VERSION 3.27)
 project(axi_soc NONE)
 
-include("deps/deps.cmake")
+include("${PROJECT_SOURCE_DIR}/../common/deps/deps.cmake")
 
-add_library(${PROJECT_NAME} INTERFACE
-    )
+add_ip(${PROJECT_NAME}
+    VENDOR cern
+    LIBRARY ip
+    VERSION 0.0.1
+)
 
-set_property(TARGET ${PROJECT_NAME} PROPERTY RDL_FILES
+ip_sources(${IP} SYSTEMRDL
     ${PROJECT_SOURCE_DIR}/axi_slave.rdl
     ${PROJECT_SOURCE_DIR}/apb_slave.rdl
     ${PROJECT_SOURCE_DIR}/apb_subsys.rdl
     ${PROJECT_SOURCE_DIR}/axi_master.rdl
     ${PROJECT_SOURCE_DIR}/axi_soc.rdl
-    )
+)
 
-target_link_libraries(${PROJECT_NAME} INTERFACE
-    socgen
-    socgen_apb
-    socgen_axi
-    )
+ip_link(${IP}
+    cern::socgen::base
+    cern::socgen::apb
+    cern::socgen::axi
+)
 
-peakrdl_socgen(${PROJECT_NAME})
+peakrdl_socgen(${IP})
