@@ -1,5 +1,8 @@
 # PeakRDL SoCGen
 
+> [!WARNING]
+> This repository is no longer actively developed or maintained. Issues and pull requests may not be addressed.
+
 This folder contains the source code for the PeakRDL SoCGen project. The project is designed to generate System-on-Chip (SoC) interconnects (standard buses and miscellaneous connections).
 
 ## Folder Structure
