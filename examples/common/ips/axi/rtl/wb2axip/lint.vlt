@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2025 CERN
+//
+// Please retain this header in all redistributions and modifications of the code.
+
+`verilator_config
+
+// The WB2AXIP modules reuse loop variables in several always blocks, which Verilator reports
+// as multi-driven. This is harmless as the loop variables do not hold any state.
+lint_off -rule MULTIDRIVEN -file "*/wb2axip/*"

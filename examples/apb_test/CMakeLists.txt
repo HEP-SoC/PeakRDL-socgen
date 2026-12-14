@@ -3,10 +3,11 @@
 #
 # Please retain this header in all redistributions and modifications of the code.
 
-cmake_minimum_required(VERSION 3.25)
+cmake_minimum_required(VERSION 3.27)
 project(apb_soc NONE)
 
-include("deps/deps.cmake")
+include("${PROJECT_SOURCE_DIR}/../common/deps/deps.cmake")
+include("${PROJECT_SOURCE_DIR}/../common/cmake/example_tests.cmake")
 
 add_ip(${PROJECT_NAME}
     VENDOR cern
@@ -21,9 +22,20 @@ ip_sources(${IP} SYSTEMRDL
     ${PROJECT_SOURCE_DIR}/apb_soc.rdl
 )
 
+# Stubs of the example IPs, used to lint the generated SoC
+ip_sources(${IP} SYSTEMVERILOG
+    ${PROJECT_SOURCE_DIR}/rtl/apb_slave.sv
+    ${PROJECT_SOURCE_DIR}/rtl/apb_master.sv
+)
+
 ip_link(${IP}
     cern::socgen::base
     cern::socgen::apb
 )
 
-peakrdl_socgen(${PROJECT_NAME})
+peakrdl_socgen(${IP})
+
+socgen_example_tests(${IP}
+    TOP apb_soc
+    GOLDEN_DIR ${PROJECT_SOURCE_DIR}/golden
+)

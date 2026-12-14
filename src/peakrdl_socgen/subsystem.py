@@ -186,11 +186,11 @@ class Subsystem(Module): # TODO is module and subsystem the same?
             for clk in subsys_clks:
                 # First try an exact name match
                 if clk.name == s.name:
-                    subsys_logger.info(f'Clock with matching name found. Connecting clock: {self.getOrigTypeName()}.{subsys_clks[0].name} to: {m.getOrigTypeName()}.{s.name}')
+                    subsys_logger.info(f'Clock with matching name found. Connecting clock: {self.getOrigTypeName()}.{clk.name} to: {m.getOrigTypeName()}.{s.name}')
                     return clk
                 # Then match last character if subsystem and module have the same number of clocks (e.g for A, B, C or 1, 2, 3)
                 if len(subsys_clks) == len(module_clks) and clk.name[-1] == s.name[-1]:
-                    subsys_logger.info(f'Matching clock found on last character. Connecting clock: {self.getOrigTypeName()}.{subsys_clks[0].name} to: {m.getOrigTypeName()}.{s.name}')
+                    subsys_logger.info(f'Matching clock found on last character. Connecting clock: {self.getOrigTypeName()}.{clk.name} to: {m.getOrigTypeName()}.{s.name}')
                     return clk
             else:
                 subsys_logger.warning(f'No matching clock found, using the first as default. Connecting clock: {self.getOrigTypeName()}.{subsys_clks[0].name} to: {m.getOrigTypeName()}.{s.name}')
@@ -210,11 +210,11 @@ class Subsystem(Module): # TODO is module and subsystem the same?
             for rst in subsys_rsts:
                 # First try an exact name match
                 if rst.name == s.name:
-                    subsys_logger.info(f'Reset with matching name found. Connecting reset: {self.getOrigTypeName()}.{subsys_rsts[0].name} to: {m.getOrigTypeName()}.{s.name}')
+                    subsys_logger.info(f'Reset with matching name found. Connecting reset: {self.getOrigTypeName()}.{rst.name} to: {m.getOrigTypeName()}.{s.name}')
                     return rst
                 # Then match last character if subsystem and module have the same number of resets (e.g for A, B, C or 1, 2, 3)
                 if len(subsys_rsts) == len(module_rsts) and rst.name[-1] == s.name[-1]:
-                    subsys_logger.info(f'Matching reset found on last character. Connecting reset: {self.getOrigTypeName()}.{subsys_rsts[0].name} to: {m.getOrigTypeName()}.{s.name}')
+                    subsys_logger.info(f'Matching reset found on last character. Connecting reset: {self.getOrigTypeName()}.{rst.name} to: {m.getOrigTypeName()}.{s.name}')
                     return rst
             else:
                 subsys_logger.warning(f'No matching reset found, using the first as default. Connecting reset: {self.getOrigTypeName()}.{subsys_rsts[0].name} to: {m.getOrigTypeName()}.{s.name}')

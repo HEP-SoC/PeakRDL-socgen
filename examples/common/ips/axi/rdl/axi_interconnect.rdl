@@ -1,0 +1,39 @@
+addrmap axi_interconnect #(
+    longint unsigned N_SLV_PORTS = 1,
+    longint unsigned N_MST_PORTS = 1,
+    longint unsigned DATA_WIDTH = 32,
+    longint unsigned ADDR_WIDTH = 32,
+    longint unsigned ID_WIDTH = 3,
+
+    longint unsigned SLAVE_ADDR[],
+    longint unsigned SLAVE_MASK[]
+
+    ){
+
+    axi_intc_ports = '{
+        axi_intc'{
+            N_PORTS:N_SLV_PORTS,
+            ADDR_WIDTH:ADDR_WIDTH,
+            ID_WIDTH:ID_WIDTH,
+            DATA_WIDTH:DATA_WIDTH,
+            prefix:"S_AXI_",
+            modport:Modport::slave,
+            cap:true
+        },
+        axi_intc'{
+            N_PORTS:N_MST_PORTS,
+            ADDR_WIDTH:ADDR_WIDTH,
+            ID_WIDTH:ID_WIDTH,
+            DATA_WIDTH:DATA_WIDTH,
+            prefix:"M_AXI_",
+            modport:Modport::master,
+            cap:true
+        }
+    };
+
+    reg {name = "dummy"; field {sw = r; hw = w;} dummy[1] = 0;} dummy;
+
+    clk S_AXI_ACLK;
+    rstn S_AXI_ARESETN;
+
+};

@@ -1,0 +1,19 @@
+
+struct apb_intf : addr_intf {
+
+};
+
+property apb_intfs {
+    component = addrmap;
+    type = apb_intf[];
+};
+
+// Should be merged with apb_intf
+struct apb_intc : apb_intf {
+    longint unsigned N_PORTS;
+};
+
+property apb_intc_ports {
+    component = addrmap;
+    type = apb_intc[];
+};
