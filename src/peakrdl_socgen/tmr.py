@@ -10,6 +10,7 @@ import logging
 from systemrdl import RDLCompiler
 from systemrdl.component import Addrmap, Signal as SignalComponent
 from systemrdl.node import AddrmapNode
+from systemrdl.rdltypes.user_enum import UserEnum
 from systemrdl.rdltypes.user_struct import UserStruct
 from systemrdl.udp import UDPDefinition
 
@@ -74,6 +75,9 @@ class TmrConfig:
     suffix: str = "TMR"
     # User mapping from non-TMR to TMR interface struct names (overrides the tmr_intf property)
     intf_map: Dict[str, str] = field(default_factory=dict)
+    # User values of the TMR interface struct members without non-TMR counterpart (overrides the default value
+    # of the TMR interface node), e.g., {'apb_rt_intf': {'SECDED_DATA': '1'}}
+    intf_params: Dict[str, Dict[str, str]] = field(default_factory=dict)
 
 
 class TmrContext:
@@ -84,7 +88,9 @@ class TmrContext:
       of the parent subsystem interface of the same TMR type, if any.
     - Subsystem signals are triplicated (A, B, C) unless 'tmr = false' is set.
     - Subsystem interfaces are mapped to their TMR counterpart declared with the 'tmr_intf'
-      property of the interface node (e.g., obi_intf -> obiTMR_intf).
+      property of the interface node (e.g., obi_intf -> obiTMR_intf). The TMR interface members without
+      non-TMR counterpart (e.g., SECDED_DATA) take the default value of the TMR interface node, unless set
+      by the user (intf_params).
     """
     def __init__(self, config: TmrConfig, glue_rdlc: RDLCompiler):
         self.design_rdlc = config.design_rdlc
@@ -101,6 +107,10 @@ class TmrContext:
                 self.base_intf_map[tmr] = base
 
         self._default_node_cache: Dict[str, AddrmapNode] = {}
+        self._tmr_intf_defaults_cache: Dict[str, Dict] = {}
+
+        # User values of the TMR interface struct members, e.g., {'apb_rt_intf': {'SECDED_DATA': 1}}
+        self.intf_params = self._getIntfParams(config.intf_params)
 
     def _getIntfMap(self, user_map: Dict[str, str]) -> Dict[str, str]:
         """Returns the interface mapping declared on the interface nodes and overridden by the user one."""
@@ -115,6 +125,52 @@ class TmrContext:
         intf_map.update(user_map)
         tmr_logger.info(f"TMR interface mapping: {intf_map}")
         return intf_map
+
+    def _getTmrIntfDefaults(self, tmr_intf: str) -> Dict:
+        """Returns the default member values of a TMR interface struct, i.e., the ones of its interface node."""
+        if tmr_intf not in self._tmr_intf_defaults_cache:
+            tmr_node_name = tmr_intf + "_node"
+            if tmr_node_name not in self.glue_rdlc.root.comp_defs:
+                raise ValueError(f"TMR interface node '{tmr_node_name}' not found, make sure its SystemRDL file is listed.")
+            tmr_node = self.glue_rdlc.elaborate(top_def_name=tmr_node_name, inst_name=tmr_node_name).get_child_by_name(tmr_node_name)
+            self._tmr_intf_defaults_cache[tmr_intf] = tmr_node.get_property("intf_inst")._values
+        return self._tmr_intf_defaults_cache[tmr_intf]
+
+    def _getIntfParams(self, user_params: Dict[str, Dict[str, str]]) -> Dict[str, Dict]:
+        """Returns the user values of the TMR interface struct members, converted to the type of their default value."""
+        tmr_intfs = set(self.intf_map.values())
+        intf_params: Dict[str, Dict] = {}
+        for tmr_intf, members in user_params.items():
+            if tmr_intf not in tmr_intfs:
+                raise ValueError(f"No interface is mapped to {tmr_intf}, its members cannot be set "
+                                 f"(TMR interfaces: {sorted(tmr_intfs)}).")
+            defaults = self._getTmrIntfDefaults(tmr_intf)
+            for member, value in members.items():
+                if member not in defaults:
+                    raise ValueError(f"{tmr_intf} has no member {member} (members: {list(defaults.keys())}).")
+                intf_params.setdefault(tmr_intf, {})[member] = self._convertValue(defaults[member], value)
+        if intf_params:
+            tmr_logger.info(f"TMR interface parameters: {intf_params}")
+        return intf_params
+
+    @staticmethod
+    def _convertValue(default, value: str):
+        """Converts a command line value to the type of the default value of the struct member."""
+        if isinstance(default, bool):   # Bool is subclass of int, need to check first
+            if value.lower() not in ("true", "false", "1", "0"):
+                raise ValueError(f"Invalid boolean value: {value}")
+            return value.lower() in ("true", "1")
+        if isinstance(default, int):
+            return int(value, 0)
+        if isinstance(default, str):
+            return value
+        if isinstance(default, UserEnum):
+            enum_name = value.split("::")[-1]
+            try:
+                return type(default)[enum_name]
+            except KeyError:
+                raise ValueError(f"Invalid {type(default).__name__} value: {value}") from None
+        raise ValueError(f"Unsupported member type {type(default).__name__} for value {value}")
 
     @staticmethod
     def isTmr(node) -> bool:
@@ -209,8 +265,9 @@ class TmrContext:
     def getIntfStruct(self, intf_struct: UserStruct) -> UserStruct:
         """Returns the TMR counterpart of a non-TMR interface struct value.
 
-        Members with the same name are copied, members only existing in the TMR struct get the default
-        value of the TMR interface node, and members only existing in the non-TMR struct are dropped.
+        Members with the same name are copied, members only existing in the TMR struct get the user value
+        (intf_params) or the default value of the TMR interface node, and members only existing in the
+        non-TMR struct are dropped.
         """
         base_type = intf_struct.__class__.__name__
         # Interconnect port structs (e.g., obi_intc) extend the interface ones (e.g., obi_intf)
@@ -220,10 +277,13 @@ class TmrContext:
             raise ValueError(f"No TMR interface declared for {base_intf}, set 'tmr_intf' on {base_intf}_node or use --intf-map.")
         tmr_intf = self.intf_map[base_intf]
 
-        # Default member values of the TMR interface struct
-        tmr_node_name = tmr_intf + "_node"
-        tmr_node = self.glue_rdlc.elaborate(top_def_name=tmr_node_name, inst_name=tmr_node_name).get_child_by_name(tmr_node_name)
-        tmr_defaults = tmr_node.get_property("intf_inst")._values
+        # Default member values of the TMR interface struct, overridden by the user ones
+        user_params = self.intf_params.get(tmr_intf, {})
+        for member in user_params:
+            if member in intf_struct._values:
+                raise ValueError(f"{tmr_intf} member {member} is set by the {base_type} description, "
+                                 f"it cannot be set with the TMR interface parameters.")
+        tmr_defaults = {**self._getTmrIntfDefaults(tmr_intf), **user_params}
 
         values = {k: intf_struct._values.get(k, v) for k, v in tmr_defaults.items()}
         tmr_type = tmr_intf
