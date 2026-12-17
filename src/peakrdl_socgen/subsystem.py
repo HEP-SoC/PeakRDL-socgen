@@ -4,8 +4,9 @@
 # Please retain this header in all redistributions and modifications of the code.
 
 from systemrdl import RDLCompiler, RDLListener
-from systemrdl.node import AddrmapNode
-from typing import List
+from systemrdl.node import AddrmapNode, SignalNode
+from systemrdl.rdltypes.user_struct import UserStruct
+from typing import List, Optional, Tuple
 import logging
 import re
 
@@ -14,6 +15,7 @@ from .module import Module
 from .intf import IntfPort
 from .intc import Intc
 from .adapter import AdaptersPath
+from .tmr import TmrContext, TMR_COPIES
 
 # Logger generation for halnode module
 subsys_logger = logging.getLogger("subsys_logger")
@@ -40,9 +42,20 @@ class SubsystemListener(RDLListener):
             self.subsystem_nodes.append(node)
 
 class Subsystem(Module): # TODO is module and subsystem the same?
-    """This class extend the Module class for subsytem (i.e., generated module)."""
-    def __init__(self, node: AddrmapNode, rdlc: RDLCompiler):
-        super().__init__(node, rdlc)
+    """This class extend the Module class for subsytem (i.e., generated module).
+
+    In TMR mode, the subsystem is generated from its non-TMR description: its signals are
+    triplicated, its interfaces mapped to their TMR counterpart, and its leaf modules replaced
+    by their TMR definition.
+    """
+    def __init__(self, node: AddrmapNode, rdlc: RDLCompiler, tmr: Optional[TmrContext] = None):
+        super().__init__(node, rdlc, tmr=tmr)
+
+        # Addrmap children not present in this design (ispresent = false), only part of the memory map
+        self.absent_nodes = [c for c in self.node.children(skip_not_present=False)
+                             if isinstance(c, AddrmapNode) and not c.get_property('ispresent')]
+        # Ports of the absent children listed in a user defined interconnect, with the interconnect prefix
+        self.absent_intc_ports = {}
 
         # List of all addrmap childrens (either with a Module or a Subsystem handle)
         self.modules = self.getModules()
@@ -59,6 +72,23 @@ class Subsystem(Module): # TODO is module and subsystem the same?
         # Then append the default interconnect built from the remaining initiatiors and endpoints
         self.intcs.append(self.create_intc(self.initiators, self.endpoints))
 
+
+    def getOrigTypeName(self) -> str:
+        if self.tmr is not None:
+            return self.tmr.getTypeName(self.node)
+        return super().getOrigTypeName()
+
+    def createSignals(self, node: SignalNode) -> List[Signal]:
+        """Returns the Signal object(s) of a signal node, triplicated in TMR mode."""
+        if self.tmr is not None and TmrContext.isTmr(node):
+            return [Signal(node, tmr_suffix=copy) for copy in TMR_COPIES]
+        return [Signal(node)]
+
+    def getIntfStruct(self, intf_struct: UserStruct) -> UserStruct:
+        """Returns the interface struct used to create a subsystem port, mapped to its TMR counterpart in TMR mode."""
+        if self.tmr is not None:
+            return self.tmr.getIntfStruct(intf_struct, self.node)
+        return intf_struct
 
     def getAllModules(self) -> List[Module]:
         """Returns the child modules, interconnects, and adapters."""
@@ -95,6 +125,9 @@ class Subsystem(Module): # TODO is module and subsystem the same?
             ext_slv_ports = []
 
             for mst in intc.mst_ports:
+                if self.isAbsentPath(mst):
+                    self.absent_intc_ports[mst] = intc.name + "_"
+                    continue
                 intf = self.findPortInChildren(mst)
                 # Remove the intf from the default interconnect
                 if intf in self.endpoints:
@@ -102,11 +135,17 @@ class Subsystem(Module): # TODO is module and subsystem the same?
                 ext_mst_ports.append(intf)
 
             for slv in intc.slv_ports:
+                if self.isAbsentPath(slv):
+                    continue
                 intf = self.findPortInChildren(slv)
                 # Remove the intf from the default interconnect
                 if intf in self.initiators:
                     self.initiators.remove(intf)
                 ext_slv_ports.append(intf)
+
+            if not ext_mst_ports or not ext_slv_ports:
+                raise ValueError(f"Interconnect {intc.name} of {self.node.get_path()} has no master or slave "
+                                 "port present in this design, which is not supported.")
 
             intcs.append(
                     self.create_intc(
@@ -156,17 +195,56 @@ class Subsystem(Module): # TODO is module and subsystem the same?
         """
         for intf in self.getChildPorts():
             # Get the relative path of the intf from this module
-            node_rel = intf.module.node.get_path().replace(self.node.get_path() + ".", "")
+            node_rel = intf.module.addr_node.get_path().replace(self.node.get_path() + ".", "")
             if (node_rel + "." + intf.prefix) == string:
                 return intf
         assert False, f"Could not find interface {string}"
+
+    def isAbsentPath(self, string: str) -> bool:
+        """Returns True if the given child relative path targets a child not present in this design."""
+        return string.split(".")[0] in [n.inst_name for n in self.absent_nodes]
+
+    def getMemoryMap(self) -> List[Tuple[Intc, List[Tuple[str, int, int]]]]:
+        """Returns the slaves (name, offset, size) of each interconnect, including the children not present
+        in this design (ispresent = false), in the order of the subsystem children.
+
+        The memory map is therefore the same for all the designs generated from a SystemRDL description,
+        whatever the present children.
+        """
+        children = [c.get_path() for c in self.node.children(skip_not_present=False)]
+
+        def child_index(node: AddrmapNode) -> int:
+            # The subsystem ports come after its children
+            path = node.get_path()
+            return children.index(path) if path in children else len(children)
+
+        mem_map = []
+        for intc in self.intcs:
+            slaves = [(child_index(p.orig_intf.module.addr_node),
+                       p.get_module_name(),
+                       p.module.addr_node.inst.addr_offset,
+                       p.module.size) for p in intc.ext_mst_ports]
+            mem_map.append((intc, slaves))
+
+        for node in self.absent_nodes:
+            for port in Module(node, self.rdlc).getSlavePorts():
+                # Absent slaves go to the interconnect they are listed in, or to the default one
+                inst_prefix = self.absent_intc_ports.get(node.inst_name + "." + port.prefix, "")
+                intc_slaves = [slaves for intc, slaves in mem_map if intc.inst_prefix == inst_prefix]
+                if not intc_slaves:
+                    raise ValueError(f"Could not find the interconnect of {node.get_path()} in this design.")
+                intc_slaves[0].append((child_index(node), node.inst_name, node.inst.addr_offset, node.size))
+
+        return [(intc, [s[1:] for s in sorted(slaves, key=lambda s: s[0])]) for intc, slaves in mem_map]
 
     def getModules(self):
         """Returns Module or Subsystem objects from node addrmap children."""
         modules = []
         for node in self.getAddrmaps():
             if node.get_property('subsystem'):
-                modules.append(Subsystem(node, self.rdlc))
+                modules.append(Subsystem(node, self.rdlc, tmr=self.tmr))
+            elif self.tmr is not None and TmrContext.isTmr(node):
+                modules.append(Module(self.tmr.getLeafNode(node), self.rdlc, tmr=self.tmr, addr_node=node))
             else:
                 modules.append(Module(node, self.rdlc))
 
@@ -229,7 +307,7 @@ class Subsystem(Module): # TODO is module and subsystem the same?
         # Check explicit port signals
         for s in self.port_signals:
             # explicit port signal contains the 'path' property to give the connection path from/to it
-            path = s.node.get_property("path", default="")
+            path = s.getPathProperty("path")
             path_list = path.split(';')
             # We compare also against s.name (compared to hasConnection) because here we can use the internal
             # signals to make the connection
@@ -248,9 +326,9 @@ class Subsystem(Module): # TODO is module and subsystem the same?
         for s in self.internal_signals:
             subsys_logger.debug(f"Subsystem - getMatchingSignal: checking internal signal {s.name}")
             # Check the full path name
-            to_path = s.node.get_property("to", default="")
+            to_path = s.getPathProperty("to")
             to_path_list = to_path.split(';')
-            from_path = s.node.get_property("from", default="")
+            from_path = s.getPathProperty("from")
             subsys_logger.debug(f"Subsystem - getMatchingSignal: internal signal to_path: {to_path}")
             subsys_logger.debug(f"Subsystem - getMatchingSignal: internal signal from_path: {from_path}")
             # Check the full from path
@@ -275,7 +353,7 @@ class Subsystem(Module): # TODO is module and subsystem the same?
         # Check explicit port signals
         for s in self.port_signals:
             # explicit port signal contains the 'path' property to give the connection path from/to it
-            path = s.node.get_property("path", default="")
+            path = s.getPathProperty("path")
             path_list = path.split(';')
             # We don't check against s.name directly (compared to getMatchingSignal) because we don't
             # want a connection just because the subsystem as a port with the same name than one of its
@@ -293,9 +371,9 @@ class Subsystem(Module): # TODO is module and subsystem the same?
         for s in self.internal_signals:
             subsys_logger.debug(f"Subsystem - hasConnection: checking internal signal {s.name}")
             # Keep only the ultimate path name
-            to_path = s.node.get_property("to", default="")
+            to_path = s.getPathProperty("to")
             to_path_list = to_path.split(';')
-            from_path = s.node.get_property("from", default="")
+            from_path = s.getPathProperty("from")
             # Check from paths
             if re.fullmatch(regex_pattern, from_path):
                 subsys_logger.debug(f"Yes (internal from_path signal)")
@@ -384,4 +462,5 @@ class Subsystem(Module): # TODO is module and subsystem the same?
                 ext_mst_ports=mst_ports,
                 subsystem_node=self.node,
                 inst_prefix=inst_prefix,
+                tmr=self.tmr,
                 )
