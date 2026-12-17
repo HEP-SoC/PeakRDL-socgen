@@ -33,10 +33,18 @@ tmr_logger.setLevel(logging.INFO)
 TMR_COPIES = ("A", "B", "C")
 
 
-class TmrUdp(UDPDefinition):
-    """Set to false on a signal or an addrmap instance to keep it non-triplicated in TMR mode."""
-    name = "tmr"
-    valid_components = {SignalComponent, Addrmap}
+class TriplicateUdp(UDPDefinition):
+    """Set to false on a signal to keep a single copy of it in TMR mode, instead of the A, B, and C copies."""
+    name = "triplicate"
+    valid_components = {SignalComponent}
+    valid_type = bool
+
+
+class TmrNativeUdp(UDPDefinition):
+    """Set to true on an addrmap leaf that is already TMR to instantiate it as written in TMR mode, instead of
+    replacing it by its TMR definition."""
+    name = "tmr_native"
+    valid_components = {Addrmap}
     valid_type = bool
 
 
@@ -62,7 +70,7 @@ class TmrIntfParamsUdp(UDPDefinition):
     valid_type = ArrayedType(str)
 
 
-TMR_UDPS = [TmrUdp, TmrTypeUdp, TmrIntfUdp, TmrIntfParamsUdp]
+TMR_UDPS = [TriplicateUdp, TmrNativeUdp, TmrTypeUdp, TmrIntfUdp, TmrIntfParamsUdp]
 
 # Interface struct whose members (modport, prefix, cap, regex) name the ports of a module, the members added by
 # the derived interface structs (e.g., SECDED_DATA, DATA_WIDTH) are the protocol parameters
@@ -108,7 +116,8 @@ class TmrContext:
     - Leaf modules are replaced by their TMR definition (<type_name><suffix> or tmr_type)
       elaborated with the same parameters. Their interfaces take the protocol members (e.g., SECDED_DATA)
       of the parent subsystem interface of the same TMR type, if any.
-    - Subsystem signals are triplicated (A, B, C) unless 'tmr = false' is set.
+    - Leaf modules with 'tmr_native = true' are already TMR and are instantiated as written.
+    - Subsystem signals are triplicated (A, B, C) unless 'triplicate = false' is set.
     - Subsystem interfaces are mapped to their TMR counterpart declared with the 'tmr_intf'
       property of the interface node (e.g., obi_intf -> obiTMR_intf). The TMR interface members without
       non-TMR counterpart (e.g., SECDED_DATA) take the default value of the TMR interface node, unless set
@@ -218,9 +227,14 @@ class TmrContext:
         raise ValueError(f"Unsupported member type {type(default).__name__} for value {value}")
 
     @staticmethod
-    def isTmr(node) -> bool:
-        """Returns False if the node is explicitly excluded from triplication."""
-        return node.get_property("tmr", default=True) is not False
+    def isTriplicated(node) -> bool:
+        """Returns False if the signal node is explicitly kept as a single copy."""
+        return node.get_property("triplicate", default=True) is not False
+
+    @staticmethod
+    def isTmrNative(node) -> bool:
+        """Returns True if the addrmap leaf node is already TMR and is instantiated as written."""
+        return node.get_property("tmr_native", default=False) is True
 
     def getTypeName(self, node: AddrmapNode) -> str:
         """Returns the TMR type name of an addrmap node."""
