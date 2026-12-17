@@ -13,7 +13,7 @@
 ## 0.1.6
 * Added ~flake.nix~ for reproducible Nix-based development and packaging.
 
-## Unreleased
+## 1.0.0
 * Add --tmr option generating the TMR version of a SoC from its non-TMR description: subsystem signals are
   triplicated, interfaces are mapped to their TMR counterpart (tmr_intf property of the interface nodes or
   --intf-map option), and leaf modules are replaced by their TMR definition (<type_name><suffix> or tmr_type
