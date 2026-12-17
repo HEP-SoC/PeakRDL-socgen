@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Dict
+from typing import TYPE_CHECKING
 from jinja2.environment import nodes
 
 from peakrdl.plugins.exporter import ExporterSubcommandPlugin #pylint: disable=import-error
@@ -10,7 +10,7 @@ from systemrdl.node import AddrmapNode
 
 from .__about__ import __version__
 from .exporter import  SocExporter
-from .tmr import TMR_UDPS, TmrConfig, register_tmr_udps
+from .tmr import TMR_UDPS, TmrConfig, parse_intf_params, register_tmr_udps
 
 if TYPE_CHECKING:
     import argparse
@@ -100,7 +100,8 @@ class Exporter(ExporterSubcommandPlugin):
             default=[],
             metavar="TMR_INTF.MEMBER=VALUE",
             help="Value of a TMR interface struct member without non-TMR counterpart, overriding the default \
-                value of the TMR interface node (e.g., apb_rt_intf.SECDED_DATA=1)."
+                value of the TMR interface node (e.g., apb_rt_intf.SECDED_DATA=1). The tmr_intf_params property \
+                of a subsystem overrides it for the subsystem and its descendants."
         )
 
         arg_group.add_argument(
@@ -165,13 +166,7 @@ class Exporter(ExporterSubcommandPlugin):
                 raise ValueError(f"Invalid --intf-map argument: {mapping}. Use INTF=TMR_INTF.")
             intf_map[base_intf] = tmr_intf
 
-        intf_params: Dict[str, Dict[str, str]] = {}
-        for param in options.tmr_intf_params:
-            name, sep, value = param.partition("=")
-            tmr_intf, dot, member = name.partition(".")
-            if not sep or not dot or not tmr_intf or not member or not value:
-                raise ValueError(f"Invalid --tmr-intf-param argument: {param}. Use TMR_INTF.MEMBER=VALUE.")
-            intf_params.setdefault(tmr_intf, {})[member] = value
+        intf_params = parse_intf_params(options.tmr_intf_params, "--tmr-intf-param")
 
         return TmrConfig(design_rdlc=design_rdlc, suffix=options.tmr_suffix, intf_map=intf_map,
                          intf_params=intf_params)

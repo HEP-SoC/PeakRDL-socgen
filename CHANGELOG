@@ -32,3 +32,6 @@
 * Add --tmr-intf-param option setting the TMR interface struct members without non-TMR counterpart
   (e.g., apb_rt_intf.SECDED_DATA=1), overriding the default value of the TMR interface node. The TMR leaf
   modules take them from their parent subsystem interface.
+* Add the tmr_intf_params property (string array, same syntax as --tmr-intf-param) setting these members in
+  the SystemRDL description, for the interfaces of an addrmap instance and of its descendants. It overrides
+  the --tmr-intf-param values, and the one closest to the interface wins.

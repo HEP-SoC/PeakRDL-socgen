@@ -87,7 +87,7 @@ class Subsystem(Module): # TODO is module and subsystem the same?
     def getIntfStruct(self, intf_struct: UserStruct) -> UserStruct:
         """Returns the interface struct used to create a subsystem port, mapped to its TMR counterpart in TMR mode."""
         if self.tmr is not None:
-            return self.tmr.getIntfStruct(intf_struct)
+            return self.tmr.getIntfStruct(intf_struct, self.node)
         return intf_struct
 
     def getAllModules(self) -> List[Module]:
