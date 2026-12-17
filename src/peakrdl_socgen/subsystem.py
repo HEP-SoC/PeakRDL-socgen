@@ -80,7 +80,7 @@ class Subsystem(Module): # TODO is module and subsystem the same?
 
     def createSignals(self, node: SignalNode) -> List[Signal]:
         """Returns the Signal object(s) of a signal node, triplicated in TMR mode."""
-        if self.tmr is not None and TmrContext.isTmr(node):
+        if self.tmr is not None and TmrContext.isTriplicated(node):
             return [Signal(node, tmr_suffix=copy) for copy in TMR_COPIES]
         return [Signal(node)]
 
@@ -243,7 +243,7 @@ class Subsystem(Module): # TODO is module and subsystem the same?
         for node in self.getAddrmaps():
             if node.get_property('subsystem'):
                 modules.append(Subsystem(node, self.rdlc, tmr=self.tmr))
-            elif self.tmr is not None and TmrContext.isTmr(node):
+            elif self.tmr is not None and not TmrContext.isTmrNative(node):
                 modules.append(Module(self.tmr.getLeafNode(node), self.rdlc, tmr=self.tmr, addr_node=node))
             else:
                 modules.append(Module(node, self.rdlc))

@@ -35,3 +35,10 @@
 * Add the tmr_intf_params property (string array, same syntax as --tmr-intf-param) setting these members in
   the SystemRDL description, for the interfaces of an addrmap instance and of its descendants. It overrides
   the --tmr-intf-param values, and the one closest to the interface wins.
+
+## 1.1.0
+* Rename the tmr property of the signals to triplicate. Set to false, the signal is kept as a single copy
+  instead of the A, B, and C copies.
+* Add the tmr_native property of the addrmap leaves. Set to true, the leaf is already TMR and is instantiated
+  as written instead of being replaced by its TMR definition. It replaces the tmr property set to false on an
+  addrmap instance.
